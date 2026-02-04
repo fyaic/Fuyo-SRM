@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { 
   Building2, 
   Search, 
-  Filter, 
   Plus, 
   MoreHorizontal, 
-  MapPin, 
-  Globe, 
-  ArrowRight,
-  LayoutGrid,
-  List as ListIcon
+  Crown,
+  ShieldCheck,
+  TrendingUp,
+  UserPlus,
+  Ban
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '../lib/utils';
@@ -20,7 +20,7 @@ interface SupplierSummary {
   name: string;
   localName: string;
   category: string;
-  status: 'Strategic' | 'Core' | 'Backup' | 'Trial';
+  status: 'Strategic' | 'Core' | 'Backup' | 'Trial' | 'Blacklisted';
   location: string;
   totalSpend: string;
   performanceScore: number;
@@ -77,182 +77,212 @@ const suppliers: SupplierSummary[] = [
     performanceScore: 82,
     tags: ["综合物流", "仓储资源"],
     logoText: "S"
+  },
+  {
+    id: "SUP-2024-005",
+    name: "Bad Apple Logistics",
+    localName: "黑名单物流",
+    category: "Logistics",
+    status: "Blacklisted",
+    location: "Unknown",
+    totalSpend: "¥ 0",
+    performanceScore: 0,
+    tags: ["信用破产"],
+    logoText: "B"
   }
 ];
 
+const statusConfig = {
+  Strategic: { label: '战略', color: 'bg-purple-50 text-purple-700 border-purple-100', activeColor: 'bg-purple-600 text-white border-purple-600', icon: Crown },
+  Core: { label: '核心', color: 'bg-blue-50 text-blue-700 border-blue-100', activeColor: 'bg-blue-600 text-white border-blue-600', icon: ShieldCheck },
+  Backup: { label: '储备', color: 'bg-slate-50 text-slate-700 border-slate-100', activeColor: 'bg-slate-600 text-white border-slate-600', icon: TrendingUp },
+  Trial: { label: '潜在/考察', color: 'bg-amber-50 text-amber-700 border-amber-100', activeColor: 'bg-amber-500 text-white border-amber-500', icon: UserPlus },
+  Blacklisted: { label: '黑名单', color: 'bg-red-50 text-red-700 border-red-100', activeColor: 'bg-red-600 text-white border-red-600', icon: Ban },
+};
+
 export function SupplierList() {
   const navigate = useNavigate();
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [searchParams, setSearchParams] = useSearchParams();
+  
+  // Get active filter from URL or default to 'all'
+  const activeType = searchParams.get('type') || 'all';
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Strategic': return 'bg-purple-50 text-purple-700 border-purple-100';
-      case 'Core': return 'bg-blue-50 text-blue-700 border-blue-100';
-      case 'Trial': return 'bg-amber-50 text-amber-700 border-amber-100';
-      default: return 'bg-slate-50 text-slate-700 border-slate-100';
+  // Map URL types to Statuses
+  const getFilteredSuppliers = () => {
+    switch (activeType) {
+      case 'strategic': return suppliers.filter(s => s.status === 'Strategic');
+      case 'active': return suppliers.filter(s => ['Core', 'Backup'].includes(s.status));
+      case 'potential': return suppliers.filter(s => s.status === 'Trial');
+      case 'blacklist': return suppliers.filter(s => s.status === 'Blacklisted');
+      default: return suppliers;
     }
+  };
+
+  const filteredSuppliers = getFilteredSuppliers();
+
+  const handleTabChange = (type: string) => {
+    setSearchParams(type === 'all' ? {} : { type });
   };
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       
       {/* Header Actions */}
-      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Building2 className="w-6 h-6 text-brand-500" />
-            供应商名录 (Supplier Directory)
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">管理 {suppliers.length} 家活跃供应商</p>
-        </div>
-        
-        <div className="flex gap-3">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input 
-              type="text" 
-              placeholder="搜索供应商..." 
-              className="pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-brand-500 w-64"
-            />
+      <div className="flex flex-col gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Building2 className="w-6 h-6 text-brand-500" />
+              供应商名录 (Supplier Directory)
+            </h1>
+            <p className="text-sm text-slate-500 mt-1">
+              共找到 {filteredSuppliers.length} 家 
+              {activeType !== 'all' && <span className="font-bold mx-1">{activeType}</span>} 
+              供应商
+            </p>
           </div>
           
-          <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
-            <button 
-              onClick={() => setViewMode('grid')}
-              className={cn("p-1.5 rounded transition-all", viewMode === 'grid' ? "bg-white shadow-sm text-brand-600" : "text-slate-500 hover:text-slate-700")}
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-            <button 
-              onClick={() => setViewMode('list')}
-              className={cn("p-1.5 rounded transition-all", viewMode === 'list' ? "bg-white shadow-sm text-brand-600" : "text-slate-500 hover:text-slate-700")}
-            >
-              <ListIcon className="w-4 h-4" />
+          <div className="flex gap-3">
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input 
+                type="text" 
+                placeholder="搜索供应商..." 
+                className="pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-brand-500 w-64"
+              />
+            </div>
+            
+            <button className="flex items-center gap-2 px-4 py-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-colors shadow-sm font-medium">
+              <Plus className="w-4 h-4" />
+              新建档案
             </button>
           </div>
+        </div>
 
-          <button className="flex items-center gap-2 px-4 py-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-colors shadow-sm font-medium">
-            <Plus className="w-4 h-4" />
-            新建档案
+        {/* Tier Tabs / Filter */}
+        <div className="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
+          <button 
+            onClick={() => handleTabChange('all')}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-sm font-medium transition-all border",
+              activeType === 'all' 
+                ? "bg-slate-800 text-white border-slate-800" 
+                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+            )}
+          >
+            全部 (All)
+          </button>
+          
+          <button 
+            onClick={() => handleTabChange('potential')}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-sm font-medium transition-all border flex items-center gap-2",
+              activeType === 'potential' 
+                ? statusConfig.Trial.activeColor
+                : "bg-white text-slate-600 border-slate-200 hover:bg-amber-50 hover:text-amber-700"
+            )}
+          >
+            <statusConfig.Trial.icon className="w-3.5 h-3.5" />
+            {statusConfig.Trial.label}
+          </button>
+
+          <button 
+            onClick={() => handleTabChange('active')}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-sm font-medium transition-all border flex items-center gap-2",
+              activeType === 'active' 
+                ? statusConfig.Core.activeColor
+                : "bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-700"
+            )}
+          >
+            <statusConfig.Core.icon className="w-3.5 h-3.5" />
+            合作供应商 (Active)
+          </button>
+
+          <button 
+            onClick={() => handleTabChange('strategic')}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-sm font-medium transition-all border flex items-center gap-2",
+              activeType === 'strategic' 
+                ? statusConfig.Strategic.activeColor
+                : "bg-white text-slate-600 border-slate-200 hover:bg-purple-50 hover:text-purple-700"
+            )}
+          >
+            <statusConfig.Strategic.icon className="w-3.5 h-3.5" />
+            {statusConfig.Strategic.label}
+          </button>
+
+          <button 
+            onClick={() => handleTabChange('blacklist')}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-sm font-medium transition-all border flex items-center gap-2",
+              activeType === 'blacklist' 
+                ? statusConfig.Blacklisted.activeColor
+                : "bg-white text-slate-600 border-slate-200 hover:bg-red-50 hover:text-red-700"
+            )}
+          >
+            <statusConfig.Blacklisted.icon className="w-3.5 h-3.5" />
+            {statusConfig.Blacklisted.label}
           </button>
         </div>
       </div>
 
-      {/* Grid View */}
-      {viewMode === 'grid' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {suppliers.map(supplier => (
-            <div 
-              key={supplier.id} 
-              onClick={() => navigate(`/supplier-profile/${supplier.id}`)}
-              className="group bg-white rounded-xl border border-slate-200 hover:border-brand-300 hover:shadow-md transition-all cursor-pointer flex flex-col"
-            >
-              <div className="p-5 flex-1">
-                <div className="flex justify-between items-start mb-4">
-                  <div className="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-xl font-bold text-slate-600 group-hover:bg-brand-50 group-hover:text-brand-600 transition-colors">
-                    {supplier.logoText}
+      {/* List View (Table) */}
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+        <table className="w-full text-sm text-left">
+          <thead className="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
+            <tr>
+              <th className="px-6 py-3">Supplier Name</th>
+              <th className="px-6 py-3">Category</th>
+              <th className="px-6 py-3">Status</th>
+              <th className="px-6 py-3">Spend (YTD)</th>
+              <th className="px-6 py-3">Score</th>
+              <th className="px-6 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {filteredSuppliers.map(supplier => (
+              <tr key={supplier.id} className="hover:bg-slate-50/50 group cursor-pointer" onClick={() => navigate(`/supplier-profile/${supplier.id}`)}>
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600">
+                      {supplier.logoText}
+                    </div>
+                    <div>
+                      <div className="font-bold text-slate-900">{supplier.name}</div>
+                      <div className="text-xs text-slate-500">{supplier.localName}</div>
+                    </div>
                   </div>
-                  <span className={cn("px-2.5 py-0.5 rounded-full text-xs font-bold border", getStatusColor(supplier.status))}>
-                    {supplier.status}
+                </td>
+                <td className="px-6 py-4 text-slate-600">{supplier.category}</td>
+                <td className="px-6 py-4">
+                  <span className={cn("px-2 py-0.5 rounded-full text-xs font-bold border flex items-center gap-1 w-fit", statusConfig[supplier.status].color)}>
+                    {React.createElement(statusConfig[supplier.status].icon, { className: "w-3 h-3" })}
+                    {statusConfig[supplier.status].label}
                   </span>
-                </div>
-                
-                <h3 className="font-bold text-slate-900 text-lg mb-1 group-hover:text-brand-600 transition-colors">{supplier.name}</h3>
-                <p className="text-sm text-slate-500 mb-4 line-clamp-1">{supplier.localName}</p>
-                
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {supplier.tags.map(tag => (
-                    <span key={tag} className="px-2 py-1 bg-slate-50 text-slate-600 text-xs rounded border border-slate-100">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 py-4 border-t border-slate-100">
-                  <div>
-                    <p className="text-xs text-slate-400 mb-1">Total Spend</p>
-                    <p className="font-semibold text-slate-900">{supplier.totalSpend}</p>
+                </td>
+                <td className="px-6 py-4 font-mono font-medium text-slate-900">{supplier.totalSpend}</td>
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-2">
+                    <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div 
+                        className={cn("h-full rounded-full", supplier.performanceScore >= 90 ? "bg-emerald-500" : "bg-amber-500")} 
+                        style={{ width: `${supplier.performanceScore}%` }}
+                      />
+                    </div>
+                    <span className="text-xs font-medium text-slate-600">{supplier.performanceScore}</span>
                   </div>
-                  <div>
-                    <p className="text-xs text-slate-400 mb-1">Score</p>
-                    <p className={cn("font-semibold", supplier.performanceScore >= 90 ? "text-emerald-600" : "text-amber-600")}>
-                      {supplier.performanceScore} / 100
-                    </p>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="bg-slate-50 p-3 rounded-b-xl border-t border-slate-100 flex justify-between items-center">
-                <span className="text-xs text-slate-500 flex items-center gap-1">
-                  <MapPin className="w-3 h-3" />
-                  {supplier.location}
-                </span>
-                <span className="text-xs font-medium text-brand-600 group-hover:translate-x-1 transition-transform flex items-center gap-1">
-                  View Profile <ArrowRight className="w-3 h-3" />
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* List View */}
-      {viewMode === 'list' && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
-              <tr>
-                <th className="px-6 py-3">Supplier Name</th>
-                <th className="px-6 py-3">Category</th>
-                <th className="px-6 py-3">Status</th>
-                <th className="px-6 py-3">Spend (YTD)</th>
-                <th className="px-6 py-3">Score</th>
-                <th className="px-6 py-3 text-right">Action</th>
+                </td>
+                <td className="px-6 py-4 text-right">
+                  <button className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-brand-600 transition-colors">
+                    <MoreHorizontal className="w-4 h-4" />
+                  </button>
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {suppliers.map(supplier => (
-                <tr key={supplier.id} className="hover:bg-slate-50/50 group cursor-pointer" onClick={() => navigate(`/supplier-profile/${supplier.id}`)}>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600">
-                        {supplier.logoText}
-                      </div>
-                      <div>
-                        <div className="font-bold text-slate-900">{supplier.name}</div>
-                        <div className="text-xs text-slate-500">{supplier.localName}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 text-slate-600">{supplier.category}</td>
-                  <td className="px-6 py-4">
-                    <span className={cn("px-2 py-0.5 rounded-full text-xs font-bold border", getStatusColor(supplier.status))}>
-                      {supplier.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 font-mono font-medium text-slate-900">{supplier.totalSpend}</td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-2">
-                      <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div 
-                          className={cn("h-full rounded-full", supplier.performanceScore >= 90 ? "bg-emerald-500" : "bg-amber-500")} 
-                          style={{ width: `${supplier.performanceScore}%` }}
-                        />
-                      </div>
-                      <span className="text-xs font-medium text-slate-600">{supplier.performanceScore}</span>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <button className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-brand-600 transition-colors">
-                      <MoreHorizontal className="w-4 h-4" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

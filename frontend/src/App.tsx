@@ -3,7 +3,7 @@ import { Layout } from './components/Layout';
 import { SupplierDetail } from './pages/SupplierDetail';
 import { SupplierList } from './pages/SupplierList';
 import { Dashboard } from './pages/Dashboard';
-import { EngagementLogs } from './pages/EngagementLogs';
+// import { EngagementLogs } from './pages/EngagementLogs';
 import { PerformanceAppraisal } from './pages/PerformanceAppraisal';
 import { LifecycleManagement } from './pages/LifecycleManagement';
 import { TieringStrategy } from './pages/TieringStrategy';
@@ -41,6 +41,9 @@ function App() {
           
           {/* Level 6: Settings */}
           <Route path="/settings" element={<SystemSettings />} />
+
+          {/* Level 7: Support */}
+          <Route path="/support/odc-audit" element={<PlaceholderPage title="ODC 审计 (ODC Audit)" />} />
 
           {/* Fallback */}
           <Route path="*" element={<div className="text-center py-20 text-slate-400">404: Page Not Found</div>} />

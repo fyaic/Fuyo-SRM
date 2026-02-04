@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   BarChart3, 
   Search, 
@@ -8,7 +8,6 @@ import {
   XCircle, 
   Ban, 
   ShieldAlert,
-  Briefcase,
   TrendingUp,
   AlertOctagon,
   Lock,

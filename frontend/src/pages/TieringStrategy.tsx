@@ -1,12 +1,11 @@
-import React from 'react';
 import { 
   Crown, 
   ShieldCheck, 
   TrendingUp, 
+  BarChart3,
   Award, 
   CheckCircle2, 
   AlertCircle,
-  BarChart3,
   ArrowRight
 } from 'lucide-react';
 import { cn } from '../lib/utils';

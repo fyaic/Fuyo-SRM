@@ -1,14 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   GitCommit, 
   Search, 
   MoreHorizontal, 
   AlertTriangle, 
   Clock, 
-  CheckCircle2, 
-  XCircle,
-  ArrowRight,
-  Filter,
   Plus
 } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -64,7 +60,7 @@ const initialSuppliers: SupplierCard[] = [
 ];
 
 export function LifecycleManagement() {
-  const [suppliers, setSuppliers] = useState<SupplierCard[]>(initialSuppliers);
+  const [suppliers] = useState<SupplierCard[]>(initialSuppliers);
 
   const columns: { id: LifecycleStage; label: string; color: string; count: number }[] = [
     { id: 'leads', label: '线索公海 (Leads)', color: 'bg-slate-100 border-slate-200', count: suppliers.filter(s => s.stage === 'leads').length },

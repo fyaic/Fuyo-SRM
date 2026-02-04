@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   CreditCard, 
   Globe2, 
@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Crown,
   AlertCircle,
-  ArrowRight,
   LayoutDashboard,
   BarChart2
 } from 'lucide-react';
@@ -24,22 +23,6 @@ function Card({ children, className }: { children: React.ReactNode; className?: 
     <div className={cn("bg-white border border-slate-200 rounded-xl shadow-sm", className)}>
       {children}
     </div>
-  );
-}
-
-function Badge({ children, variant = 'default' }: { children: React.ReactNode; variant?: 'default' | 'brand' | 'outline' | 'success' | 'warning' | 'danger' }) {
-  const variants = {
-    default: "bg-slate-100 text-slate-700",
-    brand: "bg-brand-50 text-brand-700 border border-brand-200",
-    outline: "border border-slate-200 text-slate-600",
-    success: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-    warning: "bg-amber-50 text-amber-700 border border-amber-200",
-    danger: "bg-red-50 text-red-700 border border-red-200",
-  };
-  return (
-    <span className={cn("px-2.5 py-0.5 rounded-full text-xs font-medium", variants[variant])}>
-      {children}
-    </span>
   );
 }
 
@@ -455,26 +438,44 @@ export function SystemSettings() {
                         ))}
                       </div>
 
-                      <div className="mt-6 p-4 bg-purple-50 rounded-lg border border-purple-100">
-                        <h4 className="font-bold text-purple-900 text-sm mb-2">Selected Rights:</h4>
-                        <ul className="list-disc list-inside text-sm text-purple-800 space-y-1">
+                      <div className={cn(
+                        "mt-6 p-4 rounded-lg border",
+                        selectedSupplier.tier === 'strategic' ? "bg-purple-50 border-purple-100" :
+                        selectedSupplier.tier === 'core' ? "bg-blue-50 border-blue-100" :
+                        selectedSupplier.tier === 'backup' ? "bg-slate-50 border-slate-100" :
+                        "bg-amber-50 border-amber-100"
+                      )}>
+                        <h4 className={cn(
+                          "font-bold text-sm mb-2",
+                          selectedSupplier.tier === 'strategic' ? "text-purple-900" :
+                          selectedSupplier.tier === 'core' ? "text-blue-900" :
+                          selectedSupplier.tier === 'backup' ? "text-slate-900" :
+                          "text-amber-900"
+                        )}>已选权益 (Selected Rights):</h4>
+                        <ul className={cn(
+                          "list-disc list-inside text-sm space-y-1",
+                          selectedSupplier.tier === 'strategic' ? "text-purple-800" :
+                          selectedSupplier.tier === 'core' ? "text-blue-800" :
+                          selectedSupplier.tier === 'backup' ? "text-slate-800" :
+                          "text-amber-800"
+                        )}>
                           {selectedSupplier.tier === 'strategic' && (
                             <>
-                              <li>Payment Term: T+60 (Extended)</li>
-                              <li>Priority: Highest (VVIP)</li>
-                              <li>Rebate Scheme: Annual 2%</li>
+                              <li>账期: T+60 (月结)</li>
+                              <li>优先级: 最高 (VVIP)</li>
+                              <li>返利政策: 年度 2%</li>
                             </>
                           )}
                           {selectedSupplier.tier === 'core' && (
                             <>
-                              <li>Payment Term: T+45</li>
-                              <li>Priority: High</li>
+                              <li>账期: T+45</li>
+                              <li>优先级: 高</li>
                             </>
                           )}
                           {['backup', 'probation'].includes(selectedSupplier.tier) && (
                             <>
-                              <li>Payment Term: Standard / Prepaid</li>
-                              <li>Priority: Standard</li>
+                              <li>账期: 标准 / 预付</li>
+                              <li>优先级: 标准</li>
                             </>
                           )}
                         </ul>

@@ -1,6 +1,4 @@
 
-import { CreditCard, Globe, Crown, Zap, AlertTriangle } from 'lucide-react';
-
 export interface Supplier {
   id: string;
   name: string;

@@ -2,20 +2,18 @@ import React, { useState } from 'react';
 import { 
   LayoutDashboard, 
   Users, 
-  Network, 
-  BarChart3, 
   Settings, 
   Bell, 
   Search,
-  Globe2,
-  ChevronDown,
   ChevronRight,
-  Database,
-  FileText,
+  UserPlus,
+  Crown,
+  Ban,
   LifeBuoy
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useNavigate, useLocation } from 'react-router-dom';
+import logo from '../assets/logo.png';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -31,58 +29,46 @@ type MenuItem = {
 export function Layout({ children }: LayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [expandedMenus, setExpandedMenus] = useState<string[]>(['Resource Hub']); // Default expand resource hub
+  const [expandedMenus, setExpandedMenus] = useState<string[]>([]); 
 
   const menuStructure: MenuItem[] = [
     { 
-      label: '驾驶舱 (Cockpit)', 
+      label: '驾驶舱', 
       icon: LayoutDashboard, 
       path: '/' 
     },
     { 
-      label: '供应商名录 (Suppliers)', 
+      label: '潜在供应商', 
+      icon: UserPlus,
+      path: '/supplier-profile?type=potential'
+    },
+    { 
+      label: '合作供应商', 
       icon: Users,
-      path: '/supplier-profile'
+      path: '/supplier-profile?type=active'
     },
     { 
-      label: '资源中心 (Resource Hub)', 
-      icon: Database,
-      children: [
-        { label: '衍生资源库 (Assets)', path: '/resources/assets' },
-        { label: '线索公海 (Leads)', path: '/resources/leads' },
-      ]
-    },
-    {
-      label: '关系经营 (Relationship Ops)',
-      icon: Network,
-      children: [
-        { label: '动态维护日志 (Engagement Logs)', path: '/relations/logs' },
-        { label: '合同与契约 (Contracts)', path: '/relations/contracts' },
-        { label: '操作指引配置 (Ops DNA)', path: '/relations/ops-dna' }
-      ]
+      label: '战略供应商', 
+      icon: Crown, 
+      path: '/supplier-profile?type=strategic'
     },
     { 
-      label: '绩效策略 (Strategy)', 
-      icon: BarChart3,
-      children: [
-        { label: '分级标准 (Tiering)', path: '/performance/tiering' },
-        { label: '考核模板 (Appraisal)', path: '/performance/appraisal' },
-      ]
+      label: '黑名单', 
+      icon: Ban, 
+      path: '/supplier-profile?type=blacklist'
     },
     { 
-      label: '共赢门户 (Win-Win)', 
-      icon: Globe2,
-      children: [
-        { label: '需求广播 (Broadcast)', path: '/portal/broadcast' },
-        { label: '赋能中心 (Empowerment)', path: '/portal/empowerment' },
-        { label: '协同工单 (Tickets)', path: '/portal/tickets' },
-      ]
-    },
-    { 
-      label: '系统设置 (Settings)', 
+      label: '系统设置', 
       icon: Settings, 
       path: '/settings' 
     },
+    {
+      label: '支持中心',
+      icon: LifeBuoy,
+      children: [
+        { label: 'ODC审计', path: '/support/odc-audit' },
+      ]
+    }
   ];
 
   const toggleMenu = (label: string) => {
@@ -105,7 +91,7 @@ export function Layout({ children }: LayoutProps) {
       {/* Sidebar */}
       <aside className="w-64 bg-white border-r border-slate-200 flex flex-col fixed h-full z-10 overflow-y-auto custom-scrollbar">
         <div className="h-16 flex items-center px-6 border-b border-slate-100 shrink-0 sticky top-0 bg-white z-20">
-          <img src="/logo.png" alt="Didadi SRM" className="h-8 w-auto" />
+          <img src={logo} alt="Didadi SRM" className="h-8 w-auto" />
         </div>
 
         <nav className="flex-1 py-6 px-3 space-y-1">

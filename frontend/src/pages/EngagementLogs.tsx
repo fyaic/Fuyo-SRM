@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { 
-  Calendar, 
   MessageSquare, 
   Zap, 
   Users, 
@@ -10,12 +9,8 @@ import {
   MoreHorizontal,
   ThumbsUp,
   MessageCircle,
-  Share2,
-  Briefcase,
-  TrendingUp,
-  AlertCircle
+  Briefcase
 } from 'lucide-react';
-import { cn } from '../lib/utils';
 
 // --- Types ---
 interface LogEntry {
