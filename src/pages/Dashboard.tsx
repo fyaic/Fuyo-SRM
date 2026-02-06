@@ -3,7 +3,6 @@ import {
   AlertCircle, 
   MoreHorizontal,
   Plus,
-  ArrowRight,
   X
 } from 'lucide-react';
 import { 
@@ -13,8 +12,10 @@ import {
   Tooltip, 
   ResponsiveContainer,
   Cell,
-  BarChart,
-  Bar
+  LineChart,
+  Line,
+  PieChart,
+  Pie
 } from 'recharts';
 import { cn } from '../lib/utils';
 import { useNavigate } from 'react-router-dom';
@@ -48,17 +49,56 @@ const riskList = [
   { id: 3, supplier: "Euro Rail", issue: "单一资源依赖度 > 90%", level: "High" },
 ];
 
-const devFunnelData = [
-  { name: '潜在寻源', value: 24, fill: '#94a3b8' },
-  { name: '初步审核', value: 12, fill: '#60a5fa' },
-  { name: '正式准入', value: 4, fill: '#10b981' },
+const businessTrendData = [
+  { month: 'Jan', spend: 4000, delivery: 92, quality: 95 },
+  { month: 'Feb', spend: 3000, delivery: 88, quality: 94 },
+  { month: 'Mar', spend: 2000, delivery: 95, quality: 96 },
+  { month: 'Apr', spend: 2780, delivery: 90, quality: 93 },
+  { month: 'May', spend: 1890, delivery: 96, quality: 97 },
+  { month: 'Jun', spend: 2390, delivery: 91, quality: 95 },
 ];
+
+const businessCategoryData = [
+  { name: '海运 (Ocean)', value: 550, fill: '#f97316' }, // Orange 500
+  { name: '空运 (Air)', value: 300, fill: '#fb923c' }, // Orange 400
+  { name: '陆运 (Truck)', value: 200, fill: '#fdba74' }, // Orange 300
+  { name: '报关 (Customs)', value: 150, fill: '#fed7aa' }, // Orange 200
+];
+
+const supplierTierData = [
+  { name: '战略 (Strategic)', value: 8, fill: '#ea580c' }, // Orange 600
+  { name: '核心 (Core)', value: 24, fill: '#f97316' }, // Orange 500
+  { name: '储备 (Backup)', value: 45, fill: '#fb923c' }, // Orange 400
+  { name: '考察 (Trial)', value: 12, fill: '#fdba74' }, // Orange 300
+];
+
+const personalTrendData = [
+  { month: 'Jan', score: 85, kpi: 90 },
+  { month: 'Feb', score: 88, kpi: 90 },
+  { month: 'Mar', score: 92, kpi: 90 },
+  { month: 'Apr', score: 90, kpi: 95 },
+  { month: 'May', score: 94, kpi: 95 },
+  { month: 'Jun', score: 96, kpi: 95 },
+];
+
+const personalPieData = [
+  { name: '采购降本', value: 35, fill: '#ea580c' }, // Orange 600
+  { name: '履约交付', value: 25, fill: '#f97316' }, // Orange 500
+  { name: '资源寻源', value: 20, fill: '#fb923c' }, // Orange 400
+  { name: '合规风控', value: 20, fill: '#fdba74' }, // Orange 300
+];
+
+const COLORS = ['#ea580c', '#f97316', '#fb923c', '#fdba74'];
 
 export function Dashboard() {
   const navigate = useNavigate();
   const [tasks, setTasks] = useState(initialTaskList);
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
   const [newTask, setNewTask] = useState({ title: '', due: '', status: 'Medium' });
+  const [perfTab, setPerfTab] = useState<'business' | 'personal'>('business');
+  const [perfDimension, setPerfDimension] = useState('spend');
+  const [perfPeriod, setPerfPeriod] = useState('H1');
+  const [pieType, setPieType] = useState<'category' | 'tier'>('category');
 
   const handleAddTask = () => {
     if (!newTask.title) return;
@@ -293,7 +333,7 @@ export function Dashboard() {
                    <span className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-emerald-500"></div> 已完成</span>
                  </div>
                  <select className="text-xs border-slate-200 rounded-lg py-1.5 px-2 bg-slate-50">
-                   <option>2024年 3月</option>
+                   <option>2026年 2月</option>
                  </select>
               </div>
             }
@@ -308,9 +348,10 @@ export function Dashboard() {
                
                {/* Mock Calendar Days (35 slots) */}
                {Array.from({length: 35}).map((_, i) => {
-                  const date = i - 4; // Mock offset
-                  const day = date > 0 && date <= 31 ? date : '';
-                  const isCurrentMonth = date > 0 && date <= 31;
+                  // 2026 Feb 1st is Sunday (index 0)
+                  const date = i + 1; 
+                  const isCurrentMonth = date > 0 && date <= 28;
+                  const day = isCurrentMonth ? date : '';
                   
                   // Mock Events
                   const events = [];
@@ -348,102 +389,244 @@ export function Dashboard() {
       </div>
       </div>
 
-      {/* 4. 绩效看板 (Performance Dashboard) - Moved above Calendar */}
+      {/* 4. 绩效看板 (Performance Dashboard) */}
       <Card className="mt-6">
           <CardHeader 
-            title="我的个人绩效" 
+            title="我的绩效看板" 
             action={
-              <button className="text-sm text-brand-600 hover:underline flex items-center gap-1">
-                View Report <ArrowRight className="w-4 h-4" />
-              </button>
+              <div className="flex bg-slate-100 p-1 rounded-lg">
+                <button 
+                  onClick={() => setPerfTab('business')}
+                  className={cn(
+                    "px-3 py-1 text-xs font-medium rounded-md transition-all",
+                    perfTab === 'business' ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                  )}
+                >
+                  主营业务
+                </button>
+                <button 
+                  onClick={() => setPerfTab('personal')}
+                  className={cn(
+                    "px-3 py-1 text-xs font-medium rounded-md transition-all",
+                    perfTab === 'personal' ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                  )}
+                >
+                  个人绩效
+                </button>
+              </div>
             }
           />
-          <div className="p-6 grid grid-cols-2 gap-8">
-            
-            {/* Left: Supplier Development Funnel */}
-            <div className="h-48 flex flex-col space-y-4">
-              <h4 className="text-sm font-medium text-slate-500 flex items-center gap-2">
-                 <div className="w-1 h-4 bg-brand-500 rounded-full"></div>
-                 新供应商开发漏斗
-              </h4>
-              <div className="flex-1 min-h-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    layout="vertical"
-                    data={devFunnelData}
-                    margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
-                    <XAxis type="number" hide />
-                    <YAxis 
-                      dataKey="name" 
-                      type="category" 
-                      width={120} 
-                      tick={{fontSize: 12, fill: '#64748b'}} 
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <Tooltip 
-                      cursor={{fill: '#f8fafc'}}
-                      contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                    />
-                    <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={24}>
-                      {devFunnelData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.fill} />
+          
+          <div className="p-6">
+            {/* Filters (Shared) */}
+            <div className="flex items-center gap-4 mb-6">
+              <select 
+                className="text-sm border-slate-200 rounded-lg px-3 py-1.5 bg-white focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none"
+                value={perfPeriod}
+                onChange={(e) => setPerfPeriod(e.target.value)}
+              >
+                <option value="H1">2026 上半年</option>
+                <option value="Q1">2026 Q1</option>
+                <option value="Q2">2026 Q2</option>
+              </select>
+
+              {perfTab === 'business' && (
+                <div className="flex gap-2">
+                  {['spend', 'delivery', 'quality'].map(dim => (
+                    <button
+                      key={dim}
+                      onClick={() => setPerfDimension(dim)}
+                      className={cn(
+                        "px-3 py-1.5 text-xs font-medium rounded-full border transition-colors",
+                        perfDimension === dim 
+                          ? "bg-brand-50 border-brand-200 text-brand-700" 
+                          : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"
+                      )}
+                    >
+                      {dim === 'spend' ? '采购额' : dim === 'delivery' ? '交付率' : '质量得分'}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-5 gap-8">
+              {/* Left: Trend Chart (60%) */}
+              <div className="col-span-3 flex flex-col h-64">
+                <h4 className="text-sm font-medium text-slate-700 mb-4 flex items-center gap-2">
+                  <div className="w-1 h-4 bg-brand-500 rounded-full"></div>
+                  {perfTab === 'business' 
+                    ? `${perfDimension === 'spend' ? '采购额' : perfDimension === 'delivery' ? '交付准时率' : '质量评分'}趋势` 
+                    : '个人KPI得分趋势'}
+                </h4>
+                <div className="flex-1 min-h-0 bg-slate-50/50 rounded-lg p-2 border border-slate-100">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={perfTab === 'business' ? businessTrendData : personalTrendData}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                      <XAxis 
+                        dataKey="month" 
+                        axisLine={false} 
+                        tickLine={false} 
+                        tick={{fontSize: 12, fill: '#64748b'}} 
+                        dy={10}
+                      />
+                      <YAxis 
+                        axisLine={false} 
+                        tickLine={false} 
+                        tick={{fontSize: 12, fill: '#64748b'}} 
+                      />
+                      <Tooltip 
+                        contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                      />
+                      <Line 
+                        type="monotone" 
+                        dataKey={perfTab === 'business' ? perfDimension : 'score'} 
+                        stroke="#3b82f6" 
+                        strokeWidth={2} 
+                        dot={{r: 4, fill: '#3b82f6', strokeWidth: 2, stroke: '#fff'}}
+                        activeDot={{r: 6}} 
+                      />
+                      {perfTab === 'personal' && (
+                        <Line 
+                          type="monotone" 
+                          dataKey="kpi" 
+                          stroke="#10b981" 
+                          strokeWidth={2} 
+                          strokeDasharray="5 5"
+                          dot={false}
+                        />
+                      )}
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Right: Pie Chart (40%) */}
+              <div className="col-span-2 flex flex-col h-64 pl-6 border-l border-slate-100">
+                <div className="flex justify-between items-center mb-4">
+                  <h4 className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                    <div className="w-1 h-4 bg-emerald-500 rounded-full"></div>
+                    {perfTab === 'business' ? '占比分析' : '绩效构成'}
+                  </h4>
+                  
+                  {perfTab === 'business' && (
+                    <div className="flex bg-slate-100 rounded-lg p-0.5">
+                      <button
+                        onClick={() => setPieType('category')}
+                        className={cn(
+                          "px-2 py-0.5 text-[10px] font-medium rounded transition-all",
+                          pieType === 'category' ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                        )}
+                      >
+                        按业务
+                      </button>
+                      <button
+                        onClick={() => setPieType('tier')}
+                        className={cn(
+                          "px-2 py-0.5 text-[10px] font-medium rounded transition-all",
+                          pieType === 'tier' ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                        )}
+                      >
+                        按分级
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex-1 min-h-0 relative flex items-center">
+                   {/* Custom Legend (Left) */}
+                   <div className="w-1/3 space-y-2">
+                      {(
+                        perfTab === 'business' 
+                          ? (pieType === 'category' ? businessCategoryData : supplierTierData)
+                          : personalPieData
+                      ).map((entry, index) => (
+                        <div key={index} className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.fill || COLORS[index % COLORS.length] }} />
+                          <span className="text-xs text-slate-600 truncate" title={entry.name}>{entry.name}</span>
+                        </div>
                       ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                   </div>
+
+                   {/* Pie Chart (Right) */}
+                   <div className="flex-1 h-full relative">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={
+                            perfTab === 'business' 
+                              ? (pieType === 'category' ? businessCategoryData : supplierTierData)
+                              : personalPieData
+                          }
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={50}
+                          outerRadius={70}
+                          paddingAngle={5}
+                          dataKey="value"
+                        >
+                          {(
+                            perfTab === 'business' 
+                              ? (pieType === 'category' ? businessCategoryData : supplierTierData)
+                              : personalPieData
+                          ).map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={entry.fill || COLORS[index % COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    {/* Center Text Overlay */}
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="text-center">
+                        <span className="block text-xl font-bold text-slate-900">
+                          {perfTab === 'business' 
+                            ? (pieType === 'category' ? '1.2M' : '89') 
+                            : '92'}
+                        </span>
+                        <span className="text-[10px] text-slate-500 uppercase">Total</span>
+                      </div>
+                    </div>
+                   </div>
+                </div>
               </div>
             </div>
-
-            {/* Right: Key Targets Progress */}
-            <div className="h-48 flex flex-col space-y-3 pl-4 border-l border-slate-100 overflow-hidden">
-               <h4 className="text-sm font-medium text-slate-500 flex items-center gap-2 mb-1">
-                 <div className="w-1 h-4 bg-emerald-500 rounded-full"></div>
-                 核心指标达成
-              </h4>
-              
-              {/* Metric 1: Cost Savings */}
-              <div>
-                <div className="flex justify-between items-end mb-1">
-                  <span className="text-sm font-medium text-slate-700">💰 年度降本</span>
-                  <span className="text-sm font-bold text-slate-900">¥1.35M <span className="text-xs font-normal text-slate-400">/ 3.0M</span></span>
-                </div>
-                <div className="w-full bg-slate-100 rounded-full h-4 relative">
-                  <div className="bg-emerald-500 h-4 rounded-full flex items-center justify-end px-2" style={{ width: '45%' }}>
-                    <span className="text-[10px] text-white font-medium leading-none">45% 达成</span>
+            
+            {/* Key Metrics Row */}
+            <div className="grid grid-cols-3 gap-6 mt-6 pt-6 border-t border-slate-100">
+              {perfTab === 'business' ? (
+                <>
+                  <div>
+                    <div className="text-xs text-slate-500 mb-1">本月总支出</div>
+                    <div className="text-xl font-bold text-slate-900">¥2,390 <span className="text-xs font-normal text-emerald-600">↑ 12%</span></div>
                   </div>
-                </div>
-              </div>
-
-              {/* Metric 2: Visit Compliance */}
-              <div>
-                <div className="flex justify-between items-end mb-1">
-                  <span className="text-sm font-medium text-slate-700">🤝 拜访计划</span>
-                  <span className="text-sm font-bold text-slate-900">17 <span className="text-xs font-normal text-slate-400">/ 20 Visits</span></span>
-                </div>
-                <div className="w-full bg-slate-100 rounded-full h-4 relative">
-                  <div className="bg-blue-500 h-4 rounded-full flex items-center justify-end px-2" style={{ width: '85%' }}>
-                     <span className="text-[10px] text-white font-medium leading-none">85% 正常</span>
+                  <div>
+                    <div className="text-xs text-slate-500 mb-1">平均交付准时率</div>
+                    <div className="text-xl font-bold text-slate-900">91.5% <span className="text-xs font-normal text-red-500">↓ 2%</span></div>
                   </div>
-                </div>
-              </div>
-
-              {/* Metric 3: Risk Mitigation */}
-              <div>
-                <div className="flex justify-between items-end mb-1">
-                  <span className="text-sm font-medium text-slate-700">🛡️ 风险处置</span>
-                  <span className="text-sm font-bold text-slate-900">2 <span className="text-xs font-normal text-slate-400">/ 2 Cases</span></span>
-                </div>
-                <div className="w-full bg-slate-100 rounded-full h-4 relative">
-                  <div className="bg-amber-500 h-4 rounded-full flex items-center justify-end px-2" style={{ width: '100%' }}>
-                     <span className="text-[10px] text-white font-medium leading-none">100% 已解决</span>
+                  <div>
+                    <div className="text-xs text-slate-500 mb-1">活跃供应商</div>
+                    <div className="text-xl font-bold text-slate-900">42 <span className="text-xs font-normal text-slate-400">家</span></div>
                   </div>
-                </div>
-              </div>
-
+                </>
+              ) : (
+                <>
+                  <div>
+                    <div className="text-xs text-slate-500 mb-1">KPI 综合得分</div>
+                    <div className="text-xl font-bold text-slate-900">94.2 <span className="text-xs font-normal text-emerald-600">S级</span></div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-slate-500 mb-1">团队排名</div>
+                    <div className="text-xl font-bold text-slate-900">Top 3 <span className="text-xs font-normal text-slate-400">/ 15</span></div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-slate-500 mb-1">待改进项</div>
+                    <div className="text-sm font-medium text-slate-700 mt-1">创新提案数量不足</div>
+                  </div>
+                </>
+              )}
             </div>
+
           </div>
       </Card>
     </div>

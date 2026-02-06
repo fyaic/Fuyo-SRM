@@ -1,11 +1,18 @@
 import { useState } from 'react';
-import { X, Save } from 'lucide-react';
+import { X, Save, Plus, Trash2 } from 'lucide-react';
 import type { SupplierSummary } from '../models';
 
 interface CreateSupplierModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: SupplierSummary) => void;
+}
+
+interface ContactItem {
+  id: string;
+  type: string;
+  value: string;
+  name: string;
 }
 
 export function CreateSupplierModal({ isOpen, onClose, onSubmit }: CreateSupplierModalProps) {
@@ -18,18 +25,36 @@ export function CreateSupplierModal({ isOpen, onClose, onSubmit }: CreateSupplie
     location: '',
     address: '',
     structure: '',
-    contactPerson: '',
-    email: '',
-    phone: '',
     tags: '',
     businessType: '',
     advantage: ''
   });
 
+  const [contacts, setContacts] = useState<ContactItem[]>([
+    { id: '1', type: 'Email', value: '', name: '' }
+  ]);
+
   if (!isOpen) return null;
+
+  const handleAddContact = () => {
+    setContacts([...contacts, { id: Math.random().toString(36).substr(2, 9), type: 'Mobile', value: '', name: '' }]);
+  };
+
+  const handleRemoveContact = (id: string) => {
+    if (contacts.length > 1) {
+      setContacts(contacts.filter(c => c.id !== id));
+    }
+  };
+
+  const handleContactChange = (id: string, field: keyof ContactItem, value: string) => {
+    setContacts(contacts.map(c => c.id === id ? { ...c, [field]: value } : c));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Use the first contact as the primary contact for the summary
+    const primaryContact = contacts[0] || { name: '', value: '', type: '' };
+    
     onSubmit({
       ...formData,
       id: `SUP-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`,
@@ -45,9 +70,9 @@ export function CreateSupplierModal({ isOpen, onClose, onSubmit }: CreateSupplie
           routes: [],
           carriers: [],
           contact: {
-              name: formData.contactPerson,
-              email: formData.email,
-              phone: formData.phone
+              name: primaryContact.name,
+              email: primaryContact.type === 'Email' ? primaryContact.value : '',
+              phone: primaryContact.type === 'Mobile' || primaryContact.type === 'Phone' ? primaryContact.value : ''
           }
       }] : []
     });
@@ -156,40 +181,82 @@ export function CreateSupplierModal({ isOpen, onClose, onSubmit }: CreateSupplie
 
           {/* Section 2: Contact Info */}
           <div className="space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 border-l-4 border-brand-500 pl-2">联系方式 (Contact)</h3>
-            <div className="grid grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <label className="text-xs font-medium text-slate-700">联系人</label>
-                <input
-                  name="contactPerson"
-                  value={formData.contactPerson}
-                  onChange={handleChange}
-                  placeholder="姓名"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-sm"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-medium text-slate-700">联系邮箱</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="name@company.com"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-sm"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-medium text-slate-700">联系电话</label>
-                <input
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="+86 138..."
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-sm"
-                />
-              </div>
+            <div className="flex justify-between items-center border-l-4 border-brand-500 pl-2">
+              <h3 className="text-sm font-bold text-slate-900">联系方式 (Contact)</h3>
+              <button 
+                type="button" 
+                onClick={handleAddContact}
+                className="text-xs flex items-center gap-1 text-brand-600 hover:text-brand-700 font-medium"
+              >
+                <Plus className="w-3 h-3" /> 添加联系人
+              </button>
             </div>
+            
+            <div className="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-slate-100 text-xs text-slate-500 uppercase font-medium">
+                  <tr>
+                    <th className="px-3 py-2 w-[20%]">类型</th>
+                    <th className="px-3 py-2 w-[25%]">姓名</th>
+                    <th className="px-3 py-2 w-[45%]">号码/地址</th>
+                    <th className="px-3 py-2 w-[10%] text-center">操作</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {contacts.map((contact) => (
+                    <tr key={contact.id} className="bg-white">
+                      <td className="p-2">
+                        <select
+                          value={contact.type}
+                          onChange={(e) => handleContactChange(contact.id, 'type', e.target.value)}
+                          className="w-full px-2 py-1.5 border border-slate-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-brand-500 bg-white"
+                        >
+                          <option value="Mobile">手机 (Mobile)</option>
+                          <option value="Email">邮箱 (Email)</option>
+                          <option value="WeChat">微信 (WeChat)</option>
+                          <option value="QQ">QQ</option>
+                          <option value="Phone">座机 (Landline)</option>
+                          <option value="Fax">传真 (Fax)</option>
+                        </select>
+                      </td>
+                      <td className="p-2">
+                        <input
+                          type="text"
+                          value={contact.name}
+                          onChange={(e) => handleContactChange(contact.id, 'name', e.target.value)}
+                          placeholder="联系人姓名"
+                          className="w-full px-2 py-1.5 border border-slate-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-brand-500"
+                        />
+                      </td>
+                      <td className="p-2">
+                        <input
+                          type="text"
+                          value={contact.value}
+                          onChange={(e) => handleContactChange(contact.id, 'value', e.target.value)}
+                          placeholder={contact.type === 'Email' ? 'example@company.com' : '请输入号码/ID'}
+                          className="w-full px-2 py-1.5 border border-slate-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-brand-500"
+                        />
+                      </td>
+                      <td className="p-2 text-center">
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveContact(contact.id)}
+                          disabled={contacts.length === 1}
+                          className="text-slate-400 hover:text-red-500 disabled:opacity-30 disabled:hover:text-slate-400 transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4 mx-auto" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {contacts.length === 0 && (
+              <div className="text-center py-4 text-sm text-slate-400 bg-slate-50 rounded-lg border border-dashed border-slate-200">
+                暂无联系方式，请点击上方添加
+              </div>
+            )}
           </div>
 
           {/* Section 3: Business Info */}

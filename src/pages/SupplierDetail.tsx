@@ -41,7 +41,10 @@ import {
   Train,
   FileCheck,
   Star,
-  Database
+  Database,
+  File,
+  Eye,
+  Download
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { SUPPLIERS, DICTIONARIES, type Supplier } from '../data/mockData';
@@ -665,6 +668,15 @@ export function SupplierDetail() {
   const [isAddingTempResource, setIsAddingTempResource] = useState(false);
   const [tempResourceOwnerId, setTempResourceOwnerId] = useState<number | string>('');
   
+  // File Modal State
+  const [isFileModalOpen, setIsFileModalOpen] = useState(false);
+  const [files] = useState([
+    { id: 1, name: '营业执照 (Business License).pdf', size: '2.4 MB', date: '2024-01-15', type: 'License' },
+    { id: 2, name: 'ISO 9001 认证证书.jpg', size: '1.8 MB', date: '2023-11-20', type: 'Cert' },
+    { id: 3, name: '2024 年度合作协议.docx', size: '540 KB', date: '2024-02-01', type: 'Contract' },
+    { id: 4, name: '开票信息 & 银行账户.pdf', size: '120 KB', date: '2023-10-10', type: 'Finance' },
+  ]);
+
   // --- New Business Logic ---
   const [newBusiness, setNewBusiness] = useState({
       type: '海运 (Ocean)',
@@ -819,7 +831,7 @@ export function SupplierDetail() {
                   </div>
 
                   <div className="px-4 min-w-[150px]">
-                    <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">系统绩效</p>
+                    <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">绩效表现</p>
                     <div className={cn(
                       "flex items-center gap-2",
                       supplier.tier === 'blacklisted' ? "text-red-600" : "text-emerald-600"
@@ -875,10 +887,19 @@ export function SupplierDetail() {
           <div className="space-y-8">
             {/* 1.1 Identity */}
             <section>
-              <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <div className="w-1 h-6 bg-brand-500 rounded-full" />
-                基本信息
-              </h3>
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <div className="w-1 h-6 bg-brand-500 rounded-full" />
+                  基本信息
+                </h3>
+                <button 
+                  onClick={() => setIsFileModalOpen(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-brand-600 transition-colors shadow-sm"
+                >
+                  <FileText className="w-4 h-4" />
+                  相关文件 ({files.length})
+                </button>
+              </div>
               
               <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
                 <div className="grid grid-cols-4 divide-x divide-y divide-slate-100 text-sm">
@@ -3024,6 +3045,82 @@ export function SupplierDetail() {
               >
                 提交评分
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* File Management Modal */}
+      {isFileModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="flex justify-between items-center px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">相关文件 (Documents)</h2>
+                <p className="text-sm text-slate-500">管理供应商资质、合同及其他重要文件</p>
+              </div>
+              <button 
+                onClick={() => setIsFileModalOpen(false)}
+                className="p-2 hover:bg-slate-200 rounded-full text-slate-400 hover:text-slate-600 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            
+            <div className="p-6">
+              <div className="flex justify-end mb-4">
+                <button className="flex items-center gap-2 px-4 py-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-colors shadow-sm font-medium text-sm">
+                  <Upload className="w-4 h-4" />
+                  上传新文件
+                </button>
+              </div>
+
+              <div className="border border-slate-200 rounded-lg overflow-hidden">
+                <table className="w-full text-sm text-left">
+                  <thead className="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
+                    <tr>
+                      <th className="px-4 py-3 w-[45%]">文件名</th>
+                      <th className="px-4 py-3 w-[15%]">类型</th>
+                      <th className="px-4 py-3 w-[15%]">大小</th>
+                      <th className="px-4 py-3 w-[15%]">上传日期</th>
+                      <th className="px-4 py-3 w-[10%] text-right">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {files.map((file) => (
+                      <tr key={file.id} className="hover:bg-slate-50 transition-colors group">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-slate-100 rounded text-slate-500">
+                              <File className="w-4 h-4" />
+                            </div>
+                            <span className="font-medium text-slate-900">{file.name}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs border border-slate-200">
+                            {file.type}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-slate-500">{file.size}</td>
+                        <td className="px-4 py-3 text-slate-500">{file.date}</td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button className="p-1.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded transition-colors" title="预览">
+                              <Eye className="w-4 h-4" />
+                            </button>
+                            <button className="p-1.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded transition-colors" title="下载">
+                              <Download className="w-4 h-4" />
+                            </button>
+                            <button className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors" title="删除">
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
