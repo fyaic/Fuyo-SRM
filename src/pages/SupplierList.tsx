@@ -270,10 +270,6 @@ export function SupplierList() {
             <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
               <Building2 className="w-6 h-6 text-brand-500" />
               供应商名录 (Supplier Directory)
-              <div className="flex items-center gap-2 px-2 py-1 bg-emerald-50 border border-emerald-100 rounded text-xs font-medium text-emerald-700">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                已同步至 PMS 下单台
-              </div>
             </h1>
             <p className="text-sm text-slate-500 mt-1">
               共找到 {filteredSuppliers.length} 家 
